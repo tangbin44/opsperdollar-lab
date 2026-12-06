@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpsPerDollar — Lab Results Dashboard | Make vs Zapier, Measured</title>
+<meta name="description" content="OpsPerDollar lab dashboard: the same workflows run on Make and Zapier, with real measured numbers — credits, tasks, failure behaviour and throughput for W1–W7.">
+<link rel="canonical" href="https://opsperdollar.com/cost-calculator/">
+<style>
+  :root{--ink:#1a1a2e;--muted:#5a5a72;--line:#dddde6;--accent:#6c3ce9;--accent2:#e8710a;--bg:#f7f7fa;--card:#fff;--ok:#2e9e5b;--warn:#b7791f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:30px;margin:8px 0 6px}
+  h2{font-size:21px;margin:28px 0 10px}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .make{color:var(--accent);font-weight:700}.zap{color:var(--accent2);font-weight:700}
+  .tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+  .tag-live{color:var(--warn);border-color:#e8cf8a;background:#fff8e1}
+  .tag-done{color:var(--ok)}
+  .verdict{font-weight:600}
+  .small{font-size:13px;color:var(--muted)}
+  a{color:var(--accent)}
+  .cta{display:block;background:var(--ink);color:#fff;text-decoration:none;border-radius:10px;padding:14px 18px;font-weight:700;text-align:center;margin:16px 0}
+  label{font-weight:600;display:block;margin-bottom:6px}
+  input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+  input[type=range]{width:100%}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .price{font-size:22px;font-weight:700}
+  button{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer}
+  .hint{color:var(--muted);font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <p class="small" style="margin:0">OpsPerDollar Lab · by Tang Bin</p>
+  <h1>OpsPerDollar — Lab Results Dashboard</h1>
+  <p class="sub">Same workflows run on both platforms, real measured numbers. Every figure on this page comes from the lab record (<a href="lab-results.md">lab-results.md</a>) and the platform history screens captured during the runs — nothing here is a vendor claim.</p>
+  <p>
+    <a href="https://opsperdollar.com/comparisons/make-vs-zapier/">Read the full Make vs Zapier report</a> ·
+    <a href="https://github.com/tangbin44/opsperdollar-lab">Source repository</a> ·
+    <a href="https://opsperdollar.com/cost-calculator/">Full cost calculator</a>
+  </p>
+
+  <h2>Overview — Make vs Zapier, round by round</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Round</th><th>What it tests</th><th>Make</th><th>Zapier</th></tr></thead>
+      <tbody>
+        <tr><td><strong>W1</strong> Cost metering</td><td>Webhook → filter → Sheets + Gmail + Slack, 100 leads</td><td><span class="make">389 credits</span> — 101 executions, 95 full runs, 5 filtered, 0 errors</td><td><span class="zap">285 tasks</span> — 100 runs, 95 successful, 5 filtered, 0 errors</td></tr>
+        <tr><td><strong>W2</strong> Branching</td><td>100 invoices routed by amount (over 500 → approval)</td><td>Clean 50 On hold / 50 Sent on the valid run (≈201 credits; ≈504 total incl. failed attempts)</td><td>Clean 50 On hold / 50 Sent on the valid run (300 tasks; 302 total incl. v1)</td></tr>
+        <tr><td><strong>W3</strong> Scheduled polling</td><td>RSS poll left Active for 48 hours</td><td>Active ≠ running: executed <strong>once</strong> in 48h, 1 credit, 0 hits</td><td>Executed <strong>zero</strong> times in 48h, 0 tasks, 0 hits</td></tr>
+        <tr><td><strong>W4</strong> Data-quality filter</td><td>50 records, 15 planted defects, one filter step</td><td>Caught <strong>5 of 15</strong> defects; 10 leaked through (95 operations)</td><td>Caught <strong>5 of 15</strong> defects; 10 leaked through (45 tasks)</td></tr>
+        <tr><td><strong>W5</strong> Multi-step billing</td><td>30 executions of a multi-step workflow</td><td><strong>30/30</strong> — 6 credits per run, 180 total</td><td><strong>30/30</strong> — 3 tasks per run, 90 total</td></tr>
+        <tr><td><strong>W6</strong> Throughput at scale</td><td>Same multi-step workflow, bulk input</td><td><strong>500/500</strong> successful, 3,000 operations, ≈130 ms per record</td><td>50-record sample: <strong>50/50</strong> successful, 3 tasks each, 150 tasks</td></tr>
+        <tr><td><strong>W7</strong> Scheduling retest</td><td>Retest of the W3 anomaly, 15-minute poll, 72-hour watch</td><td colspan="2"><span class="tag tag-live">Retest in progress</span> — started 2026-12-04; verdict due 2026-12-07. No conclusion yet.</td></tr>
+      </tbody>
+    </table>
+    <p class="small">W4 note: the test set was 50 records (35 valid + 15 planted defects). Per-1,000-record extrapolations from the measured rates: Make ≈1,900 credits; Zapier ≈900 tasks at the measured 90% pass rate.</p>
+  </div>
+
+  <h2>Round cards</h2>
+
+  <div class="card">
+    <h3 style="margin-top:0">W1 — Lead capture &amp; cost metering <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Tested:</strong> one webhook workflow (valid-email filter → Google Sheets row → Gmail notification → Slack message) fed 100 leads in a single batch, including deliberately malformed records.</p>
+    <p><strong>Make:</strong> 389 credits total (95 full runs × 4 modules + 5 filtered runs × 1 module + a 4-credit test run — reconciles exactly). <strong>Zapier:</strong> 285 tasks (95 × 3 action steps; filtered runs cost 0). Both platforms: 95 successful, 5 filtered by design, 0 errors.</p>
+    <p class="verdict">Verdict: identical results, different meters — Make counts the trigger and filtered runs; Zapier counts only successful action steps.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">W2 — Invoice branching <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Tested:</strong> 100 invoices routed by amount — over 500 to an approval branch ("On hold - approval needed"), everything else auto-sent ("Sent") — with edge cases (exactly 500 and 501, negative amounts, "TBD" text amounts, $750 rows with no vendor).</p>
+    <p><strong>Both platforms:</strong> clean 50 / 50 split on the valid run, all edge cases routed identically. Make's trap: Router routes without the fallback flag run in parallel, not as else-branches (one run double-processed everything: 301 ops, 150 emails). Zapier's trap: Looping over "Get Many Rows" line items iterated once; the fix was number-range looping with per-row fetches.</p>
+    <p class="verdict">Verdict: both tools route correctly only when the fallback/else branch is configured exactly right — and neither warns you when it is not.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Failure test — what happens when a connection dies <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Tested:</strong> the Gmail connection used by W1 was deleted, then one more lead was sent to the webhook, on each platform.</p>
+    <p><strong>Make:</strong> failed at scenario initialization (0 operations, 0 credits), auto-deactivated the scenario and emailed the owner; the payload waited in the webhook queue and processed end-to-end automatically once a human repaired the connection and reactivated. <strong>Zapier:</strong> failed mid-run — the Sheets row was written, Gmail errored, and Slack still executed and sent; the Zap stayed ON, and recovery took three manual steps (reconnect → re-point the step in the editor → manual Replay).</p>
+    <p class="verdict">Verdict: Make fails earlier and louder, then recovers automatically after repair; Zapier degrades partially and needs a fully manual recovery.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">W3 — Scheduled polling, 48-hour watch <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Tested:</strong> an RSS-polling workflow (Make every 15 minutes, Zapier every 2 minutes) left untouched and "Active" for 48 hours.</p>
+    <p><strong>Make:</strong> executed exactly once in 48h (the activation check), 1 credit, 0 hits. <strong>Zapier:</strong> zero recorded executions in 48h, 0 tasks, 0 hits (one Slack message in the channel was a publish-time test send; it appears in no run history and consumed no tasks). Empty polling billed nothing on either platform.</p>
+    <p class="verdict">Verdict: "Active" is not proof of running — only execution history is. This anomaly is what W7 retests.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">W4 — Data-quality filter <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Tested:</strong> 50 records (35 valid + 15 planted defects: missing required fields, wrong types, duplicates, over-length values, invalid emails, invalid dates) through a single built-in filter step on each platform.</p>
+    <p><strong>Both platforms:</strong> caught exactly 5 of 15 defects (33%); the same 10 leaked through on both (type errors, duplicates, over-length, double-@@ and missing-domain emails, and the impossible date 2026-13-40). No valid record was wrongly blocked. Filtered runs cost 0 tasks on Zapier; on Make a filtered run costs 1 credit (the trigger module).</p>
+    <p class="verdict">Verdict: a filter blocks by condition; it does not validate data — on either platform. Catching the other 10 needs lookup/formatter/code steps, which add build and billing complexity.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">W5 — Multi-step billing accuracy <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Tested:</strong> 30 orders through a 12-step workflow (two formatters, a branch, then lookup + write + notify per branch).</p>
+    <p><strong>Zapier:</strong> 30/30 successful, 3 tasks per run (only the 3 app action steps bill; formatters and paths are free) — 90 tasks. <strong>Make:</strong> 30/30 successful, 6 credits per run (every executed module bills, including the trigger and formatter-equivalent steps) — 180 operations. Extrapolated to 1,000 runs/month: Make 6,000 credits fits Core at $10.59/mo (monthly billing) / $9/mo (annual); Zapier 3,000 tasks needs the 10,000-task Professional band at $89/mo (annual).</p>
+    <p class="verdict">Verdict: step count alone does not set the bill — billable action steps × tier price does; the same workflow cost roughly 8× more per month on Zapier at this volume.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">W6 — Throughput at scale <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Tested:</strong> the W5 workflow shape fed bulk input — 500 records on Make, a 50-record sample on Zapier (task budget conserved).</p>
+    <p><strong>Make:</strong> 500/500 successful, 0 errors, 3,000 operations (exactly 6 credits per record, no exceptions), ≈130 ms average per record, 318 bytes transferred per record. <strong>Zapier:</strong> 50/50 successful, exactly 3 tasks per record, 150 tasks.</p>
+    <p class="verdict">Verdict: billing stayed strictly linear at scale on both platforms, with zero errors — the constraint is your monthly unit budget, not speed.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">W7 — Scheduling reliability retest <span class="tag tag-live">Retest in progress</span></h3>
+    <p><strong>Testing:</strong> a fresh Make scenario on a new organisation, polling every 15 minutes for 72 hours (started 2026-12-04), to retest the W3 finding that an "Active" scenario executed only once in 48 hours. Expected ≈288 executions if scheduling holds.</p>
+    <p><strong>Status:</strong> running. The verdict — actual execution count vs expected, interval distribution, and whether any silent stall occurred — is due <strong>2026-12-07</strong> and will be published here either way. No conclusion is stated before then.</p>
+  </div>
+
+  <h2>Mini calculator (same method as the full calculator)</h2>
+  <div class="card">
+    <p style="margin-top:0">This is a simplified, static version of the OpsPerDollar cost calculator, using the same measured consumption model: <strong>Make</strong> charges (action steps + 1) credits per completed run and 1 credit per filtered run; <strong>Zapier</strong> charges action steps per completed run and 0 per filtered run. Plan prices are the vendors' published tiers verified 2026-12-02.</p>
+    <div class="grid">
+      <div>
+        <label for="runs">Workflow runs per month</label>
+        <input type="number" id="runs" min="0" step="10" value="1000">
+        <input type="range" id="runsRange" min="0" max="20000" step="10" value="1000">
+        <div class="hint">One run = one trigger (one lead, one order, one poll hit).</div>
+      </div>
+      <div>
+        <label for="steps">Action steps per run</label>
+        <input type="number" id="steps" min="1" max="30" step="1" value="3">
+        <input type="range" id="stepsRange" min="1" max="15" step="1" value="3">
+        <div class="hint">App actions per run (sheet row + email + Slack = 3).</div>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <div>
+        <label for="filtered">Share filtered out (%)</label>
+        <input type="number" id="filtered" min="0" max="100" step="1" value="5">
+        <div class="hint">Lab-measured default: 5% of leads. Polling workflows: try 90–100%.</div>
+      </div>
+      <div>
+        <label>Billing preference</label>
+        <div class="hint" style="margin-top:10px">
+          <label style="font-weight:400"><input type="radio" name="billing" value="annual" checked> Annual billing</label>
+          <label style="font-weight:400"><input type="radio" name="billing" value="monthly"> Monthly billing</label>
+        </div>
+      </div>
+    </div>
+    <p style="margin:16px 0 0"><button id="calcBtn" type="button">Calculate</button></p>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th></th><th>Make (credits)</th><th>Zapier (tasks)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Units / month</strong></td><td id="makeUnits">—</td><td id="zapUnits">—</td></tr>
+        <tr><td><strong>Cheapest plan that fits</strong></td><td id="makePlan">—</td><td id="zapPlan">—</td></tr>
+        <tr><td><strong>Estimated monthly cost</strong></td><td><span class="price make" id="makePrice">—</span></td><td><span class="price zap" id="zapPrice">—</span></td></tr>
+        <tr><td><strong>Cost per 1,000 runs</strong></td><td id="makePerK">—</td><td id="zapPerK">—</td></tr>
+      </tbody>
+    </table>
+    <p class="verdict" id="verdict"></p>
+    <p class="small" id="assumptions"></p>
+    <p class="small">Estimate, not a quote. Overage, AI-step surcharges and taxes excluded. Measured basis: W1 — Make 389 credits / 100 leads, Zapier 285 tasks / 100 leads; W5 — Make 6 credits vs Zapier 3 tasks per multi-step run.</p>
+  </div>
+  <a class="cta" href="https://opsperdollar.com/cost-calculator/">Full calculator on opsperdollar.com →</a>
+
+  <p class="small">OpsPerDollar — Measured, not marketed. Lab run Nov–Dec 2026 by Tang Bin. Full record: <a href="lab-results.md">lab-results.md</a> · <a href="https://opsperdollar.com/comparisons/make-vs-zapier/">Make vs Zapier report</a> · <a href="https://github.com/tangbin44/opsperdollar-lab">github.com/tangbin44/opsperdollar-lab</a></p>
+</main>
+<script>
+var MAKE_TIERS = [[1000,0,0],[10000,10.59,9.00],[20000,18.82,16.00],[40000,34.12,29.00],[80000,64.71,55.00],[300000,214.31,182.16]];
+var ZAP_TIERS = [[100,0,0],[750,29.99,19.99],[2000,73.50,49.00],[10000,133.50,89.00],[100000,733.50,489.00]];
+function fmt(n){return n.toLocaleString('en-US');}
+function money(n){return '$'+n.toFixed(2);}
+function pickTier(tiers,units,idx){for(var i=0;i<tiers.length;i++){if(units<=tiers[i][0])return{cap:tiers[i][0],price:tiers[i][idx],fits:true};}return{cap:tiers[tiers.length-1][0],price:null,fits:false};}
+function calculate(){
+  var runs=Math.max(0,parseFloat(document.getElementById('runs').value)||0);
+  var steps=Math.max(1,parseInt(document.getElementById('steps').value,10)||1);
+  var filtered=Math.min(100,Math.max(0,parseFloat(document.getElementById('filtered').value)||0))/100;
+  var billing=document.querySelector('input[name="billing"]:checked').value;
+  var bIdx=(billing==='annual')?2:1;
+  var completed=runs*(1-filtered), stopped=runs*filtered;
+  var makeUnits=Math.round(completed*(steps+1)+stopped*1);
+  var zapUnits=Math.round(completed*steps);
+  var mt=pickTier(MAKE_TIERS,makeUnits,bIdx), zt=pickTier(ZAP_TIERS,zapUnits,bIdx);
+  document.getElementById('makeUnits').textContent=fmt(makeUnits)+' credits';
+  document.getElementById('zapUnits').textContent=fmt(zapUnits)+' tasks';
+  document.getElementById('makePlan').textContent=mt.fits?((mt.cap===1000?'Free':'Core')+' — '+fmt(mt.cap)+' credits/mo'):'Above the 300,000-credit published Core band';
+  document.getElementById('zapPlan').textContent=zt.fits?((zt.cap===100?'Free':'Professional')+' — '+fmt(zt.cap)+' tasks/mo'):'Above the 100,000-task band modelled here';
+  document.getElementById('makePrice').textContent=mt.fits?money(mt.price)+'/mo':'See Make pricing';
+  document.getElementById('zapPrice').textContent=zt.fits?money(zt.price)+'/mo':'See Zapier pricing';
+  document.getElementById('makePerK').textContent=(mt.fits&&runs>0)?money(mt.price/runs*1000):'—';
+  document.getElementById('zapPerK').textContent=(zt.fits&&runs>0)?money(zt.price/runs*1000):'—';
+  var v=document.getElementById('verdict');
+  if(mt.fits&&zt.fits){
+    if(mt.price===zt.price){v.textContent='At this volume both platforms cost the same on the cheapest fitting plan.';}
+    else{var cheap=mt.price<zt.price?'Make':'Zapier';var diff=Math.abs(mt.price-zt.price);var pct=Math.round(diff/Math.max(mt.price,zt.price)*100);v.textContent='At this volume, '+cheap+' is cheaper by '+money(diff)+'/month ('+pct+'% less) on the cheapest plan that fits.';}
+  } else {v.textContent='Your volume exceeds at least one modelled band — confirm the higher band on the vendor pricing page.';}
+  document.getElementById('assumptions').textContent='Model: '+fmt(Math.round(completed))+' completed runs, '+fmt(Math.round(stopped))+' filtered runs (Make: 1 credit each; Zapier: 0 tasks). Billing: '+(billing==='annual'?'annual':'monthly')+'.';
+}
+['runs','steps','filtered'].forEach(function(id){document.getElementById(id).addEventListener('input',calculate);});
+document.getElementById('runsRange').addEventListener('input',function(e){document.getElementById('runs').value=e.target.value;calculate();});
+document.getElementById('stepsRange').addEventListener('input',function(e){document.getElementById('steps').value=e.target.value;calculate();});
+document.querySelectorAll('input[name="billing"]').forEach(function(r){r.addEventListener('change',calculate);});
+document.getElementById('calcBtn').addEventListener('click',calculate);
+calculate();
+</script>
+</body>
+</html>

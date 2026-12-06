@@ -1,5 +1,7 @@
 # OpsPerDollar Lab
 
+**Live dashboard:** [OpsPerDollar — Lab Results Dashboard](https://tangbin44.github.io/opsperdollar-lab/) — W1–W7 results and a mini cost calculator, updated from the lab record below.
+
 The public lab notebook behind [OpsPerDollar](https://opsperdollar.com) — a site that tests no-code automation tools (Make, Zapier, and others) by running the **same workflows, with the same data, on every platform**, and publishing what actually happened: build times, credit/task consumption, failure behavior, and the mistakes we made along the way.
 
 ## Method
