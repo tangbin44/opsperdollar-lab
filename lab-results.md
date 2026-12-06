@@ -29,11 +29,11 @@ Condensed public record of the OpsPerDollar automation lab. Every figure below c
 - **Zapier:** executed **zero** times in 48h, 0 tasks consumed.
 - Lesson we now apply everywhere: an "Active" toggle is not evidence a scenario is running. Only execution history is.
 
-## W4 — Data-quality filter (1,000 records, 15 planted defects)
+## W4 — Data-quality filter (50 records, 15 planted defects)
 
-- The same 1,000-record dataset with 15 planted defects (bad emails, negative amounts, missing fields, duplicates) was run through a filter step on both platforms.
-- **Make:** filter passed 995 records; 10 of the 15 defective records leaked through. Cost: 1,900 credits for the run.
-- **Zapier:** identical outcome — 5 of 15 caught, 10 leaked.
+- The same 50-record dataset (35 valid + 15 planted defects: bad emails, negative amounts, missing fields, duplicates) was run through a filter step on both platforms.
+- **Make:** filter passed 45 records; 5 of the 15 defective records were caught, 10 leaked through. Cost: 95 operations for the 50-record run (≈1,900 credits extrapolated per 1,000 records).
+- **Zapier:** identical outcome — 45 passed, 5 of 15 caught, 10 leaked. Cost: 45 tasks for the 50-record run (≈900 tasks extrapolated per 1,000 records at the measured 90% pass rate).
 - Conclusion: a filter blocks records that match a condition. It does not validate data, on either platform.
 - Operator-name trap (Make): a mistyped filter operator fails **silently** — the branch simply never runs.
 
