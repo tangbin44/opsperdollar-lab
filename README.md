@@ -21,7 +21,7 @@ The public lab notebook behind [OpsPerDollar](https://opsperdollar.com) — a si
 | W4 | Data-quality filter, 50 records with 15 planted defects | **Both platforms caught only 5 of 15 defects.** Filters block by condition; they do not validate data |
 | W5 | Billing accuracy, 30 executions | Zapier: 30 runs × 3 tasks. Make: 30 runs × 6 operations — the same workflow costs 2× the units on Make |
 | W6 | Throughput, 500 records | Make: 500/500 success, 3,000 operations, ~130 ms per record |
-| W7 | Scheduled-polling retest | In progress — verdict due 2026-12-07 |
+| W7 | Scheduled-polling retest | Scheduling reliable — 288/288 executions, all SUCCESS, 576 operations, avg interval 15.00 min |
 
 Full notes: [lab-results.md](lab-results.md)
 
