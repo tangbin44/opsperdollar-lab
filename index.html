@@ -58,7 +58,7 @@
         <tr><td><strong>W4</strong> Data-quality filter</td><td>50 records, 15 planted defects, one filter step</td><td>Caught <strong>5 of 15</strong> defects; 10 leaked through (95 operations)</td><td>Caught <strong>5 of 15</strong> defects; 10 leaked through (45 tasks)</td></tr>
         <tr><td><strong>W5</strong> Multi-step billing</td><td>30 executions of a multi-step workflow</td><td><strong>30/30</strong> — 6 credits per run, 180 total</td><td><strong>30/30</strong> — 3 tasks per run, 90 total</td></tr>
         <tr><td><strong>W6</strong> Throughput at scale</td><td>Same multi-step workflow, bulk input</td><td><strong>500/500</strong> successful, 3,000 operations, ≈130 ms per record</td><td>50-record sample: <strong>50/50</strong> successful, 3 tasks each, 150 tasks</td></tr>
-        <tr><td><strong>W7</strong> Scheduling retest</td><td>Retest of the W3 anomaly, 15-minute poll, 72-hour watch</td><td colspan="2"><span class="tag tag-live">Retest in progress</span> — started 2026-12-04; verdict due 2026-12-07. No conclusion yet.</td></tr>
+        <tr><td><strong>W7</strong> Scheduling retest</td><td>Retest of the W3 anomaly, 15-minute poll, 72-hour watch</td><td><span class="make">Verdict: scheduling reliable — <strong>288/288</strong> executions, all SUCCESS, 576 operations, avg interval 15.00 min</span></td><td>Not applicable — retest of a Make scheduling anomaly</td></tr>
       </tbody>
     </table>
     <p class="small">W4 note: the test set was 50 records (35 valid + 15 planted defects). Per-1,000-record extrapolations from the measured rates: Make ≈1,900 credits; Zapier ≈900 tasks at the measured 90% pass rate.</p>
@@ -116,9 +116,9 @@
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0">W7 — Scheduling reliability retest <span class="tag tag-live">Retest in progress</span></h3>
-    <p><strong>Testing:</strong> a fresh Make scenario on a new organisation, polling every 15 minutes for 72 hours (started 2026-12-04), to retest the W3 finding that an "Active" scenario executed only once in 48 hours. Expected ≈288 executions if scheduling holds.</p>
-    <p><strong>Status:</strong> running. The verdict — actual execution count vs expected, interval distribution, and whether any silent stall occurred — is due <strong>2026-12-07</strong> and will be published here either way. No conclusion is stated before then.</p>
+    <h3 style="margin-top:0">W7 — Scheduling reliability retest <span class="tag tag-done">Complete</span></h3>
+    <p><strong>Testing:</strong> a fresh Make scenario on a new organisation, polling every 15 minutes for 72 hours (2026-12-04 → 2026-12-07), to retest the W3 finding that an "Active" scenario executed only once in 48 hours. Expected ≈288 executions if scheduling holds.</p>
+    <p class="verdict">Verdict: scheduling reliable — the W3 anomaly did not reproduce. <strong>288 executions, exactly the expected count; all SUCCESS, 0 errors; 576 operations total; intervals 14.16–15.83 min, average 15.00 min; no silent stall, no missed or bunched runs.</strong> Which variable (new organisation, Core plan, or the verified scheduling settings) caused the original W3 anomaly could not be isolated in this round, so no cause is claimed — only that the retest did not reproduce it.</p>
   </div>
 
   <h2>Mini calculator (same method as the full calculator)</h2>
